@@ -1,0 +1,31 @@
+<template>
+     <lightning-card title="Reusable Component Demo">
+         <div class="slds-p-around_medium">
+              <lightning-input
+                label="Service Request Record ID"
+                value={recordId}
+                onchange={handleRecordIdChange}>
+            </lightning-input>
+            <div class="slds-m-top_medium">
+                <lightning-button
+                    label="Delete Service Request"
+                    variant="destructive"
+                    onclick={handleDeleteClick}>
+                </lightning-button>
+                <template lwc:if={showConfirmation}>
+                         <div class="slds-m-top_medium">
+                            <c-reusable-confirm-dialog28> 
+                                title="Delete Service Request"
+                                message="Are you sure you want to delete this record?"
+                                confirm-label="Delete"
+                                cancel-label="Cancel"
+                                onconfirm={handleConfirm}
+                                oncancel={handleCancel}
+                            </c-reusable-confirm-dialog28>
+                         </div>
+                </template>
+            </div>
+         </div>
+
+     </lightning-card>
+</template>
