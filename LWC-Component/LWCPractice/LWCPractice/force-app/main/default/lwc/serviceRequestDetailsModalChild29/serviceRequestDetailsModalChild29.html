@@ -1,3 +1,22 @@
 <template>
+    <lightning-modal-header
+    label="Service Request Details Model ">
+        
+    </lightning-modal-header>
+    <lightning-modal-body>
+          <div class="slds-p-around_medium">
+               <p><strong>Name:</strong> {requestName}</p>
+            <p><strong>Subject:</strong> {subject}</p>
+            <p><strong>Priority:</strong> {priority}</p>
+            <p><strong>Status:</strong> {status}</p>
+           </div>
+
+    </lightning-modal-body>
+    <lightning-modal-footer>
+  <lightning-button
+            label="Close"
+            onclick={handleClose}>
+        </lightning-button>
+    </lightning-modal-footer>
     
 </template>
