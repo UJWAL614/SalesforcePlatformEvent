@@ -21,12 +21,8 @@
     <c-login-component></c-login-component>
 </template> -->
     <template lwc:if={componentConstructor}>
-
-                    <c-dynamic-target
-                        lwc:dynamic={componentConstructor}>
-                    </c-dynamic-target>
-
-                </template>
+        <lwc:component lwc:is={componentConstructor}></lwc:component>
+    </template>
     </div>  
 
         </div>

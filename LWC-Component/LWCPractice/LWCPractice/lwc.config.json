@@ -1,4 +1,5 @@
 {
    
-    "enableDynamicComponents": true
+    "enableDynamicComponents": true,
+    "experimentalDynamicDirective": true
 }
