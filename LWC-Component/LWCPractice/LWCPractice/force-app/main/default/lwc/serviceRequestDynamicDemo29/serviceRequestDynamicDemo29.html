@@ -22,9 +22,9 @@
 </template> -->
     <template lwc:if={componentConstructor}>
 
-                    <lwc:component
-                        lwc:is={componentConstructor}>
-                    </lwc:component>
+                    <c-dynamic-target
+                        lwc:dynamic={componentConstructor}>
+                    </c-dynamic-target>
 
                 </template>
     </div>  
