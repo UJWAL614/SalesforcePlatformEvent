@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CrmSync.Api/CrmSync.Api.csproj" />
+    <Project Path="src/CrmSync.Application/CrmSync.Application.csproj" />
+    <Project Path="src/CrmSync.Domain/CrmSync.Domain.csproj" />
+    <Project Path="src/CrmSync.Infrastructure/CrmSync.Infrastructure.csproj" />
+    <Project Path="src/CrmSync.Worker/CrmSync.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CrmSync.Tests/CrmSync.Tests.csproj" />
+  </Folder>
+</Solution>

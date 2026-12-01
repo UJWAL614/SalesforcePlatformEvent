@@ -1,0 +1,31 @@
+<template>
+    <lightning-card title="Dynamic Service Request Components">
+        <div class="slds-p-around_medium">
+            <lightning-combobox label="Select Category"
+            value={selectedCategory}
+            options={options}
+            onchange={handleCategoryChange}
+            >
+
+            </lightning-combobox>
+   <div class="slds-m-top_medium">
+    <!-- <template lwc:if={isTechnical}>
+    <c-technical-component></c-technical-component>
+</template>
+
+<template lwc:elseif={isBilling}>
+    <c-billing-component></c-billing-component>
+</template>
+
+<template lwc:else>
+    <c-login-component></c-login-component>
+</template> -->
+    <template lwc:if={componentConstructor}>
+        <lwc:component lwc:is={componentConstructor}></lwc:component>
+    </template>
+    </div>  
+
+        </div>
+
+    </lightning-card>
+</template>

@@ -1,0 +1,11 @@
+@CrmSync.Api_HostAddress = http://localhost:5190
+
+GET {{CrmSync.Api_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{CrmSync.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

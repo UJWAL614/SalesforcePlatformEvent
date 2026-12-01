@@ -1,0 +1,22 @@
+<template>
+    <lightning-card title={title}>
+        <div class="slds-p-around_medium">
+            <p>
+                {message}
+            </p>
+            <lightning-button 
+                label={cancelLabel}
+                    onclick={handleCancel}>
+            </lightning-button>
+             <lightning-button 
+                label={confirmLabel}
+                    onclick={handleConfirm}
+                    class="slds-m-left_small"
+                    variant="destructive"
+                    >
+            </lightning-button>
+        </div>
+         
+
+    </lightning-card>
+</template>

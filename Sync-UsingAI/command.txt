@@ -1,0 +1,49 @@
+Get-ChildItem -Force | Select-Object Name, Extension, FullName
+----------------------------------------------------
+Test-Path "C:\Program Files\Git\usr\bin\openssl.exe"
+---------------------------------------------
+& "C:\Program Files\Git\usr\bin\openssl.exe" genrsa -out server.key 2048
+
+create new private key above commsnd
+
+---------------------------------------------------
+& "C:\Program Files\Git\usr\bin\openssl.exe" req -new -x509 -key server.key -out server.crt -days 365
+new certificate
+-----------------------------
+verify file exist
+Test-Path .\server.key
+Test-Path .\server.crt
+
+---------------
+Per the build plan in the document (Section 14), the tables finish part of Phase 1: Foundations. The rest of Phase 1 is Salesforce setup, the repo, and a JWT login test. Gate A, where JWT login works from the CLI and from a C# test, must pass before you start Phase 2.
+
+1. Check the SQL setup (2 minutes)
+
+sql
+SELECT TABLE_SCHEMA, TABLE_NAME FROM INFORMATION_SCHEMA.TABLES
+WHERE TABLE_SCHEMA IN ('sync','dbo') ORDER BY 1,2;
+SELECT * FROM dbo.Customer;
+
+You should see 9 sync tables, 2 dbo tables and 2 customer rows.
+
+2. Set up Salesforce (Section 8, pages 23 to 26)
+
+Sign up for a Developer Edition org, install the Salesforce CLI, and run sf org login web --alias crmsync.
+Create SourceId__c (Text 80, External ID, Unique) on Account and Contact. Also create LastSyncedAt__c, SyncSource__c and IsActive__c.
+Generate the key pair and certificate with OpenSSL. Use a PEM certificate, because a DER file causes the "invalid certificate" error.
+Create the Connected App with the certificate, the api and refresh_token scopes, and "Admin approved users are pre-authorized".
+Create the CrmSync_Integration permission set and assign it to the integration user.
+Verify the login before writing any C#:
+sf org login jwt --client-id <ConsumerKey> --jwt-key-file server.key --username <user> --instance-url https://login.salesforce.com --alias crmsync-jwt
+
+3. Create the repo and .NET solution (Section 3)
+Create the crm-sync repo with CrmSync.Domain, Application, Infrastructure, Api, Worker and Tests. Store the Salesforce secrets in user secrets, not in Git:
+
+dotnet user-secrets set "Salesforce:ClientId" "<ConsumerKey>"
+
+4. Pass Gate A
+Write a small C# test that builds the JWT, signs it with RS256, calls /services/oauth2/token, and gets an access token back.
+
+After Gate A, Phase 2 is the mapping engine: the schema readers, the LLM client, the prompt guard, the validator, and the generate and refine endpoints.
+
+Do you want me to start with the Salesforce setup, or with the C# solution skeleton and the JWT authentication code?
