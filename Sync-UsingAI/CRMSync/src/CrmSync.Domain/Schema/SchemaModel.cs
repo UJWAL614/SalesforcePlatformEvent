@@ -15,7 +15,8 @@ public sealed record SchemaField(
     bool Updateable,
     IReadOnlyList<string> PicklistValues,
     bool IsExternalId = false,
-    bool IsPrimaryKey = false);
+    bool IsPrimaryKey = false,
+    bool RestrictedPicklist = false);
 
 /// <summary>A table or Salesforce object: its name, its fields, and its key or External ID field.</summary>
 public sealed record SchemaObject(

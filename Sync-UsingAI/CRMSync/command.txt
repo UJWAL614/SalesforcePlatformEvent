@@ -51,3 +51,9 @@ $id = (Select-String -Path tests\CrmSync.Tests\SalesforceAuthTests.cs -Pattern '
 dotnet user-secrets set "SourceDb:ConnectionString" "Server=localhost;Database=CRMSyncAI_db;Trusted_Connection=True;TrustServerCertificate=True;" --id $id
 
 dotnet test --filter "Category=Database"
+
+
+----------------------------
+ dotnet add src\CrmSync.Api package Microsoft.AspNetCore.OpenApi --version 3.11.0
+
+ dotnet list src\CrmSync.Api package --include-transitive               
