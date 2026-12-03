@@ -1,0 +1,53 @@
+dotnet new classlib -n CrmSync.Application    -o src\CrmSync.Application
+dotnet new classlib -n CrmSync.Infrastructure -o src\CrmSync.Infrastructure
+dotnet new xunit    -n CrmSync.Tests          -o tests\CrmSync.Tests
+
+dotnet sln add src\CrmSync.Application src\CrmSync.Infrastructure tests\CrmSync.Tests
+
+dotnet add src\CrmSync.Infrastructure reference src\CrmSync.Application
+dotnet add tests\CrmSync.Tests reference src\CrmSync.Infrastructure src\CrmSync.Application
+dotnet add src\CrmSync.Api reference src\CrmSync.Application src\CrmSync.Infrastructure
+
+--------------------------------------------------------
+
+dotnet add src\CrmSync.Infrastructure package System.IdentityModel.Tokens.Jwt
+dotnet add src\CrmSync.Infrastructure package Microsoft.Extensions.Options
+dotnet add tests\CrmSync.Tests package Microsoft.Extensions.Configuration.UserSecrets
+dotnet add tests\CrmSync.Tests package Microsoft.Extensions.Configuration.Binder
+
+-----------------------------------
+dotnet test --filter "Category=Salesforce"
+---------------------
+
+change the target version
+Get-ChildItem -Recurse -Filter *.csproj | ForEach-Object {
+  (Get-Content $_.FullName) -replace '<TargetFramework>net11.0</TargetFramework>','<TargetFramework>net10.0</TargetFramework>' | Set-Content $_.FullName
+}
+---------------------------------------
+# 1. Read the Worker's secrets ID
+$id = ([xml](Get-Content src\CrmSync.Worker\CrmSync.Worker.csproj)).Project.PropertyGroup.UserSecretsId | Where-Object { $_ }
+$id
+
+# 2. Put the same ID into the Api project
+(Get-Content src\CrmSync.Api\CrmSync.Api.csproj) -replace '<UserSecretsId>.*</UserSecretsId>', "<UserSecretsId>$id</UserSecretsId>" | Set-Content src\CrmSync.Api\CrmSync.Api.csproj
+
+# 3. Confirm
+dotnet user-secrets list --project src\CrmSync.Api
+---------------------
+
+$id = (Select-String -Path tests\CrmSync.Tests\SalesforceAuthTests.cs -Pattern 'UserSecretsId = "([^"]+)"').Matches[0].Groups[1].Value
+$id
+
+(Get-Content tests\CrmSync.Tests\SalesforceSchemaTests.cs) -replace 'UserSecretsId = "[^"]+"', "UserSecretsId = `"$id`"" | Set-Content tests\CrmSync.Tests\SalesforceSchemaTests.cs
+
+dotnet test --filter "Category=Salesforce"
+
+---------------------------
+dotnet user-secrets set "SourceDb:ConnectionString" "Server=localhost;Database=CRMSyncAI_db;Trusted_Connection=True;TrustServerCertificate=True;" --project src\CrmSync.Worker\CrmSync.Worker.csproj
+
+--------------------
+$id = (Select-String -Path tests\CrmSync.Tests\SalesforceAuthTests.cs -Pattern 'UserSecretsId = "([^"]+)"').Matches[0].Groups[1].Value
+
+dotnet user-secrets set "SourceDb:ConnectionString" "Server=localhost;Database=CRMSyncAI_db;Trusted_Connection=True;TrustServerCertificate=True;" --id $id
+
+dotnet test --filter "Category=Database"

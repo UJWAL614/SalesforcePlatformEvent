@@ -47,3 +47,42 @@ Write a small C# test that builds the JWT, signs it with RS256, calls /services/
 After Gate A, Phase 2 is the mapping engine: the schema readers, the LLM client, the prompt guard, the validator, and the generate and refine endpoints.
 
 Do you want me to start with the Salesforce setup, or with the C# solution skeleton and the JWT authentication code?
+
+----------------------------------------
+dotnet user-secrets set "Salesforce:ClientId" "<ConsumerKey>"
+dotnet user-secrets set "Salesforce:ClientId" "3MVG9HtWXcDGV.nFEJFFrjTQVAxEH9FgIxkBZYOuf6RSvsZLZJgoUXwGxGIgdBQERkWmUOYJGjrsn7sIsilGR"
+
+--------------------
+Initialize User Secrets for the Worker
+dotnet user-secrets init --project ".\src\CrmSync.Worker\CrmSync.Worker.csproj"
+-------------------------------------------------
+store clinet id
+
+dotnet user-secrets set "Salesforce:ClientId" "YOUR_CONSUMER_KEY" --project ".\src\CrmSync.Worker\CrmSync.Worker.csproj"
+dotnet user-secrets set "Salesforce:ClientId" 3MVG9HtWXcDGV.nFEJFFrjTQVAxEH9FgIxkBZYOuf6RSvsZLZJgoUXwGxGIgdBQERkWmUOYJGjrsn7sIsilGR --project ".\src\CrmSync.Worker\CrmSync.Worker.csproj"
+
+-----------------------------------------------------------------------------
+check 
+dotnet user-secrets list --project ".\src\CrmSync.Worker\CrmSync.Worker.csproj"
+---------------------------------
+dotnet user-secrets set "Salesforce:Username" "YOUR_SALESFORCE_USERNAME" --project ".\src\CrmSync.Worker\CrmSync.Worker.csproj"
+dotnet user-secrets set "Salesforce:Username" "ujjwal614.2f5aeaf22bea@agentforce.com" --project ".\src\CrmSync.Worker\CrmSync.Worker.csproj"
+
+dotnet user-secrets set "Salesforce:LoginUrl" "https://login.salesforce.com" --project ".\src\CrmSync.Worker\CrmSync.Worker.csproj"
+
+
+dotnet user-secrets set "Salesforce:PrivateKeyPath" "C:\Users\ujjwa\SalesforcePratice\Sync-UsingAI\Salesforce-App\force-app-crmsync\server.key" --project ".\src\CrmSync.Worker\CrmSync.Worker.csproj"
+
+
+dotnet test --filter "Category=Salesforce"                                            
+
+dotnet user-secrets set "Salesforce:ClientId" "3MVG9HtWXcDGV.nFEJFFrjTQVA6EsXa_Hz0nrGq81RiwCq5nR6D11A1v2Qy6apYkKxMRPcKtMfcq7S1kV5eth" --project ".\src\CrmSync.Worker\CrmSync.Worker.csproj"
+
+
+dotnet user-secrets set "Salesforce:ClientId" "3MVG9HtWXcDGV.nFEJFFrjTQVA6EsXa_Hz0nrGq81RiwCq5nR6D11A1v2Qy6apYkKxMRPcKtMfcq7S1kV5eth" --project tests\CrmSync.Tests\CrmSync.Tests.csproj
+
+dotnet user-secrets set "Salesforce:Username" "ujjwal614.2f5aeaf22bea@agentforce.com" --project tests\CrmSync.Tests\CrmSync.Tests.csproj
+
+dotnet user-secrets set "Salesforce:LoginUrl" "https://login.salesforce.com" --project tests\CrmSync.Tests\CrmSync.Tests.csproj
+
+dotnet user-secrets set "Salesforce:PrivateKeyPath" C:\Users\ujjwa\SalesforcePratice\Sync-UsingAI\Salesforce-App\force-app-crmsync\server.key" --project tests\CrmSync.Tests\CrmSync.Tests.csproj

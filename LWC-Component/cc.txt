@@ -1,0 +1,16 @@
+
+console.anthropic  redirect to -->
+
+https://platform.claude.com/settings/keys --api
+
+
+
+Consumer Key	
+3MVG9HtWXcDGV.nFEJFFrjTQVAxEH9FgIxkBZYOuf6RSvsZLZJgoUXwGxGIgdBQERkWmUOYJGjrsn7sIsilGR
+
+Consumer Secret	
+C0FF6D997E374AF389765E822DFE65085B3B2D4E6D7A165F54136A81B000106F
+
+
+sf org login jwt --client-id 3MVG9HtWXcDGV.nFEJFFrjTQVAxEH9FgIxkBZYOuf6RSvsZLZJgoUXwGxGIgdBQERkWmUOYJGjrsn7sIsilGR --jwt-key-file C:\Users\ujjwa\SalesforcePratice\Sync-UsingAI\Salesforce-App\force-app-crmsync\server.key --username ujjwal614.2f5aeaf22bea@agentforce.com
+ --instance-url https://login.salesforce.com --alias crmsync-jwt
