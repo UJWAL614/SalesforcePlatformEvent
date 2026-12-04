@@ -16,12 +16,12 @@ namespace CrmSync.Application.Mapping;
 public static class MappingPromptBuilder
 {
     /// <summary>Stored with each generated mapping so model quality can be compared by prompt version.</summary>
-    public const string PromptVersion = "mapping-prompt-v1";
+    public const string PromptVersion = "mapping-prompt-v2";
 
     public const string SystemPrompt =
 @"You map columns of a SQL Server table to fields of one Salesforce object.
 Rules:
-1. Use ONLY the target fields listed under TARGET_FIELDS. Never invent a field.
+1. Use ONLY the target fields listed under TARGET_FIELDS (all of them are writable; required=true means Salesforce needs a value). Never invent a field.
 2. Output ONE JSON object that matches OUTPUT_SCHEMA. No prose, no markdown.
 3. One rule per source column. Put columns you will not map in unmappedColumns.
 4. Allowed transforms: None, Trim, DateFormat, PicklistMap, Concat, Default, Truncate.
@@ -91,7 +91,7 @@ targetField is null for a column you do not map (list it in unmappedColumns inst
                 type = f.DataType,
                 length = f.Length,
                 nullable = f.Nullable,
-                isPrimaryKey = f.IsPrimaryKey
+                isPrimaryKey = f.IsPrimaryKey ? true : (bool?)null
             })));
 
         if (r.SampleRows is { Count: > 0 })
@@ -105,9 +105,8 @@ targetField is null for a column you do not map (list it in unmappedColumns inst
                 label = f.Label,
                 type = f.DataType,
                 length = f.Length,
-                required = f.Required,
-                createable = f.Createable,
-                updateable = f.Updateable,
+                // Every listed field is writable, so only the exceptions are spelled out: fewer tokens to read.
+                required = f.Required ? true : (bool?)null,
                 picklistValues = f.PicklistValues.Count > 0 ? f.PicklistValues : null,
                 isExternalId = f.IsExternalId ? true : (bool?)null
             })));

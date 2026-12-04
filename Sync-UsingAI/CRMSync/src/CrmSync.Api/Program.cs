@@ -1,41 +1,32 @@
+using System.Text.Json.Serialization;
+using CrmSync.Api.Endpoints;
+using CrmSync.Api.Infrastructure;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+// Enums travel as text ("Approved", "PicklistMap"), not numbers.
+builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+// Every error is a problem-details body that carries the correlation ID.
+builder.Services.AddProblemDetails(o => o.CustomizeProblemDetails = ctx =>
+    ctx.ProblemDetails.Extensions["correlationId"] = RequestContext.CorrelationId(ctx.HttpContext).ToString());
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+
 builder.Services.AddOpenApi();
+builder.Services.AddCrmSync(builder.Configuration);
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+app.UseMiddleware<CorrelationIdMiddleware>();
+app.UseExceptionHandler();
+app.UseStatusCodePages(); // 404 / 405 also come back as problem details
+
 if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
+    app.MapOpenApi(); // the OpenAPI document is at /openapi/v1.json
 
-app.UseHttpsRedirection();
-
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
-
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
+app.MapSchemaEndpoints();
+app.MapMappingEndpoints();
 
 app.Run();
 
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
+public partial class Program { }

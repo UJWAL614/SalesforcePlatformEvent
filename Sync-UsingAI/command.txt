@@ -86,3 +86,14 @@ dotnet user-secrets set "Salesforce:Username" "ujjwal614.2f5aeaf22bea@agentforce
 dotnet user-secrets set "Salesforce:LoginUrl" "https://login.salesforce.com" --project tests\CrmSync.Tests\CrmSync.Tests.csproj
 
 dotnet user-secrets set "Salesforce:PrivateKeyPath" C:\Users\ujjwa\SalesforcePratice\Sync-UsingAI\Salesforce-App\force-app-crmsync\server.key" --project tests\CrmSync.Tests\CrmSync.Tests.csproj
+
+
+-------------------------------
+irm https://ollama.com/install.ps1 | iex
+>>> Downloading Ollama for Windows...
+
+----------------------------------
+ollama --version
+curl http://localhost:11434
+dotnet test --filter "Category=Llm" --logger "console;verbosity=detailed"
+

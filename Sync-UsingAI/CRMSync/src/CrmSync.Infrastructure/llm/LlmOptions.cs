@@ -10,7 +10,7 @@ public sealed class LlmOptions
     /// <summary>Any model you have pulled, for example "llama3.1:8b" or "qwen2.5:7b". Check with: ollama list</summary>
     public string Model { get; set; } = "llama3.1:8b";
 
-    public int TimeoutSeconds { get; set; } = 120;
+    public int TimeoutSeconds { get; set; } = 600;
 
     /// <summary>
     /// Ollama's default context is small and it silently cuts a longer prompt.

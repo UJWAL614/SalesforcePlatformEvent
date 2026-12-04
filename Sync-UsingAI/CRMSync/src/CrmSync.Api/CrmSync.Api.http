@@ -1,11 +1,53 @@
-@CrmSync.Api_HostAddress = http://localhost:5190
+@host = http://localhost:5000
+@mappingId = PASTE-A-MAPPING-ID-HERE
 
-GET {{CrmSync.Api_HostAddress}}/openapi/v1.json
-Accept: application/json
+### Is it running?
+GET {{host}}/health
 
-###
+### What can the UI pick from?
+GET {{host}}/sources
 
-GET {{CrmSync.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Source columns
+GET {{host}}/schema/source/dbo.Customer
 
-###
+### Salesforce fields
+GET {{host}}/schema/salesforce/Account
+
+### Generate a draft (the model can take minutes on a CPU)
+POST {{host}}/mappings/generate
+Content-Type: application/json
+X-User: ujjwal
+
+{
+  "sourceTable": "dbo.Customer",
+  "targetObject": "Account",
+  "instruction": "Status A means Customer, P means Prospect. Ignore InternalNotes."
+}
+
+### List
+GET {{host}}/mappings?sourceTable=dbo.Customer
+
+### One mapping, validated against the live schemas
+GET {{host}}/mappings/{{mappingId}}
+
+### Refine (creates the next version)
+POST {{host}}/mappings/{{mappingId}}/refine
+Content-Type: application/json
+
+{ "instruction": "Map Phone to Phone" }
+
+### Reject one rule (get the ruleId from the mapping)
+PATCH {{host}}/mappings/{{mappingId}}/rules/1
+Content-Type: application/json
+
+{ "action": "Reject" }
+
+### Validate
+POST {{host}}/mappings/{{mappingId}}/validate
+
+### Approve (409 if errors remain)
+POST {{host}}/mappings/{{mappingId}}/approve
+X-User: ujjwal
+
+### Prompt history
+GET {{host}}/mappings/{{mappingId}}/prompts
