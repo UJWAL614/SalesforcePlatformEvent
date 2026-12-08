@@ -26,6 +26,7 @@ if (app.Environment.IsDevelopment())
 
 app.MapSchemaEndpoints();
 app.MapMappingEndpoints();
+app.MapSyncEndpoints();
 
 app.Run();
 

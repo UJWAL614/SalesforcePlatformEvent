@@ -1,6 +1,7 @@
 using CrmSync.Application.Abstractions;
 using CrmSync.Application.Guards;
 using CrmSync.Application.Mapping;
+using CrmSync.Application.Sync;
 using CrmSync.Infrastructure.Llm;
 using CrmSync.Infrastructure.Salesforce;
 using CrmSync.Infrastructure.Sql;
@@ -63,6 +64,36 @@ public static class ServiceRegistration
         services.AddSingleton<IMappingGenerator, MappingGenerator>();
         services.AddSingleton<IMappingStore, SqlMappingStore>();
         services.AddSingleton<IMappingService, MappingService>();
+
+        services.AddSingleton<ISourceRowReader, SqlSourceRowReader>();
+        services.AddSingleton<IPushService, PushService>();
+
+        // ---- push runs: write to Salesforce, track runs, run in the background ----
+        services.AddSingleton<SalesforceApiUsage>();
+        services.AddSingleton(sp => new SalesforceRestClient(
+            sp.GetRequiredService<IHttpClientFactory>().CreateClient("salesforce"),
+            sp.GetRequiredService<ISalesforceAuthClient>(),
+            sp.GetRequiredService<IOptions<SalesforceOptions>>(),
+            sp.GetRequiredService<SalesforceApiUsage>()));
+        services.AddSingleton<ISalesforceWriter, SalesforceRecordWriter>();
+        services.AddSingleton<ISalesforceRecordValidator, SalesforceApexValidator>();
+        services.AddSingleton<ISyncStore, SqlSyncStore>();
+
+        // Batch size comes from Salesforce:BatchSize (at most 200); "Sync:Push" can override it and turn Apex validation off.
+        services.AddSingleton(sp =>
+        {
+            var options = new PushRunOptions
+            {
+                BatchSize = Math.Clamp(sp.GetRequiredService<IOptions<SalesforceOptions>>().Value.BatchSize, 1, 200)
+            };
+            config.GetSection("Sync:Push").Bind(options);
+            return options;
+        });
+
+        services.AddSingleton<PushJobQueue>();
+        services.AddSingleton<IPushJobQueue>(sp => sp.GetRequiredService<PushJobQueue>());
+        services.AddSingleton<IPushRunService, PushRunService>();
+        services.AddHostedService<PushJobWorker>();
 
         return services;
     }

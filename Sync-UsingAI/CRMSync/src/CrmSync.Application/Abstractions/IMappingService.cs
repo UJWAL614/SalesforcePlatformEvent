@@ -27,6 +27,8 @@ public sealed record MappingResult(
 /// </summary>
 public interface IMappingService
 {
+    Task<IReadOnlyList<MappingHeader>> ListAsync(MappingFilter filter, CancellationToken ct = default);
+
     Task<MappingResult> GenerateAsync(GenerateMappingCommand command, CancellationToken ct = default);
 
     Task<MappingResult> RefineAsync(RefineMappingCommand command, CancellationToken ct = default);

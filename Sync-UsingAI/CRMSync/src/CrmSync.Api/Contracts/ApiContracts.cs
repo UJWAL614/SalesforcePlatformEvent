@@ -1,5 +1,7 @@
+using System.Text.Json;
 using CrmSync.Application.Abstractions;
 using CrmSync.Application.Mapping;
+using CrmSync.Application.Sync;
 using CrmSync.Domain.Mapping;
 
 namespace CrmSync.Api.Contracts;
@@ -44,3 +46,71 @@ public sealed record MappingResponse(
 public sealed record SourcesResponse(
     IReadOnlyList<string> SourceTables,
     IReadOnlyList<string> TargetObjects);
+
+// ---------- push ----------
+
+/// <summary>The only filters allowed. ChangedSince is a rowversion such as 0x00000000000007D1.</summary>
+public sealed record PushFilterRequest(bool? IsActive, string? KeyFrom, string? KeyTo, string? ChangedSince);
+
+public sealed record PushPreviewRequest(Guid MappingId, PushFilterRequest? Filter, int? Limit);
+
+public sealed record PushPreviewResponse(
+    Guid MappingId,
+    int Version,
+    MappingStatus Status,
+    int RecordsWithErrors,
+    IReadOnlyList<PreviewRecord> Records,
+    IReadOnlyList<ValidationIssue> MappingIssues)
+{
+    public static PushPreviewResponse From(PushPreview preview) => new(
+        preview.MappingId,
+        preview.Version,
+        preview.Status,
+        preview.Records.Count(r => r.Issues.Any(i => i.Severity == IssueSeverity.Error)),
+        preview.Records,
+        preview.MappingIssues);
+}
+
+// ---------- push runs ----------
+
+/// <summary>Mode is DryRun, Incremental or Full. A missing mode means DryRun, the safe one.</summary>
+public sealed record PushRunRequest(Guid MappingId, PushMode Mode, PushFilterRequest? Filter);
+
+public sealed record PushRunStarted(Guid RunId, string Status);
+
+public sealed record SyncRunResponse(
+    Guid RunId, Guid MappingId, string Direction, string Mode, string Status,
+    DateTime StartedAt, DateTime? EndedAt,
+    int RowsRead, int RowsSucceeded, int RowsFailed, int RowsSkipped,
+    string TriggeredBy, string RequestedBy,
+    JsonElement? Filter, JsonElement? DryRun)
+{
+    /// <summary>For a dry run, DryRun holds { wouldCreate, wouldUpdate }; RowsSucceeded then means "would succeed".</summary>
+    public static SyncRunResponse From(SyncRunRecord r)
+    {
+        JsonElement? filter = null, dryRun = null;
+
+        if (r.FilterJson is not null)
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(r.FilterJson);
+                if (doc.RootElement.TryGetProperty("filter", out var f)) filter = f.Clone();
+                if (doc.RootElement.TryGetProperty("dryRun", out var d) && d.ValueKind == JsonValueKind.Object) dryRun = d.Clone();
+            }
+            catch (JsonException)
+            {
+                // an unreadable filter is not worth failing the whole response
+            }
+        }
+
+        return new SyncRunResponse(
+            r.RunId, r.MappingId, r.Direction, r.Mode, r.Status, r.StartedAt, r.EndedAt,
+            r.RowsRead, r.RowsSucceeded, r.RowsFailed, r.RowsSkipped, r.TriggeredBy, r.RequestedBy, filter, dryRun);
+    }
+}
+
+public sealed record RunDetailsResponse(SyncRunResponse Run, IReadOnlyList<SyncErrorRecord> Errors)
+{
+    public static RunDetailsResponse From(RunDetails d) => new(SyncRunResponse.From(d.Run), d.Errors);
+}

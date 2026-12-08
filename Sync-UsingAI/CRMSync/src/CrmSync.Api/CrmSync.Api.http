@@ -51,3 +51,36 @@ X-User: ujjwal
 
 ### Prompt history
 GET {{host}}/mappings/{{mappingId}}/prompts
+
+### Push preview: first 10 rows as Salesforce would receive them (nothing is written)
+POST {{host}}/sync/push/preview
+Content-Type: application/json
+
+{
+  "mappingId": "{{mappingId}}",
+  "filter": { "isActive": true },
+  "limit": 10
+}
+
+### Dry run: counts only, nothing is written (the response has the runId)
+POST {{host}}/sync/push
+Content-Type: application/json
+
+{ "mappingId": "{{mappingId}}", "mode": "DryRun" }
+
+### Real push (needs an Approved mapping). Mode: Incremental or Full
+POST {{host}}/sync/push
+Content-Type: application/json
+
+{ "mappingId": "{{mappingId}}", "mode": "Incremental" }
+
+@runId = PASTE-A-RUN-ID-HERE
+
+### Poll the run (counters and errors)
+GET {{host}}/sync/runs/{{runId}}
+
+### Run history
+GET {{host}}/sync/runs?direction=Push
+
+### Salesforce API usage
+GET {{host}}/health/limits

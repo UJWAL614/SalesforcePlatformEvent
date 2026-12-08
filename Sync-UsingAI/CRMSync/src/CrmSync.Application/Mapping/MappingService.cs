@@ -29,6 +29,9 @@ public sealed class MappingService : IMappingService
         _store = store;
     }
 
+    public Task<IReadOnlyList<MappingHeader>> ListAsync(MappingFilter filter, CancellationToken ct = default) =>
+        _store.ListAsync(filter, ct);
+
     public async Task<MappingResult> GenerateAsync(GenerateMappingCommand command, CancellationToken ct = default)
     {
         var targetObject = AllowedTargets.FirstOrDefault(t => string.Equals(t, command.TargetObject?.Trim(), StringComparison.OrdinalIgnoreCase))
